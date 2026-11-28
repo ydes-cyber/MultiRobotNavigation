@@ -1,65 +1,72 @@
-"""Allocate exploration targets between multiple robots."""
+"""Coordinator-side closest-frontier assignment and optional help requests."""
 
-from typing import Dict, List, Tuple
-import math
+from dataclasses import dataclass
+from typing import Dict, List, Optional, Tuple
 
 
-RobotPosition = Tuple[float, float]
-Target = Tuple[float, float]
+Target = Tuple[float, float]  # Meters in the shared map frame.
+
+
+@dataclass(frozen=True)
+class FrontierGoal:
+    frontier_id: str
+    position: Target
+
+
+@dataclass(frozen=True)
+class RouteEstimate:
+    length_m: float
+    travel_time_s: float
 
 
 class TaskAllocator:
-    def __init__(self):
-        # TODO: Initialize assignment storage.
-        # TODO: Define assignment constraints.
-        pass
-
-    def calculate_distance(
-        self, robot_position: RobotPosition, target: Target
-    ) -> float:
-        """Calculate Euclidean distance between robot and target."""
-        # TODO: Implement Euclidean distance.
-        pass
-
-    def calculate_assignment_cost(
-        self, robot_position: RobotPosition, target: Target
-    ) -> float:
-        """Calculate cost of assigning a target to a robot."""
-        # TODO: Include distance and optional priority.
+    def __init__(self, minimum_gain_cells: int, keep_goal_below_s: float):
+        # TODO: Store thresholds and the authoritative robot-to-frontier reservations.
         pass
 
     def assign_targets(
         self,
-        robot_positions: Dict[str, RobotPosition],
-        targets: List[Target]
-    ) -> Dict[str, Target]:
-        """Assign distinct targets to available robots."""
-        # TODO: Calculate assignment costs.
-        # TODO: Select appropriate targets.
-        # TODO: Avoid duplicate assignments.
+        available_robots: List[str],
+        goals: List[FrontierGoal],
+        routes: Dict[Tuple[str, str], RouteEstimate],
+    ) -> Dict[str, FrontierGoal]:
+        """Reserve the nearest reachable unreserved frontier for each idle robot."""
+        # TODO: Treat missing robot/frontier routes as unreachable.
+        # TODO: Rank by planned path length and use a deterministic tie-break.
+        # TODO: Reserve each selection before choosing the next robot's goal.
         pass
 
-    def check_assignment_conflicts(
-        self, assignments: Dict[str, Target]
-    ) -> bool:
-        """Check whether robots have duplicate target assignments."""
-        # TODO: Identify conflicting assignments.
-        pass
-
-    def reassign_target(
+    def propose_help(
         self,
-        unavailable_robot: str,
-        assignments: Dict[str, Target],
-        available_robots: List[str]
-    ) -> Dict[str, Target]:
-        """Reassign work when a robot becomes unavailable."""
-        # TODO: Recover uncompleted target.
-        # TODO: Assign it to an available robot.
+        requesting_robot: str,
+        candidate_goals: List[FrontierGoal],
+        marginal_gain_by_frontier: Dict[str, int],
+    ) -> Optional[FrontierGoal]:
+        """Keep branch A reserved and offer a distinct unreserved branch B."""
+        # TODO: Offer B only when it adds useful coverage beyond branch A.
+        # TODO: Leave B unreserved until the receiving robot accepts.
         pass
 
+    def should_accept_help(
+        self,
+        offered_route: Optional[RouteEstimate],
+        offered_gain_cells: int,
+        current_route: Optional[RouteEstimate],
+        current_gain_cells: int,
+    ) -> bool:
+        """Decide whether an idle or busy robot should explore branch B."""
+        # TODO: Reject B if unreachable or below the minimum gain for an idle robot.
+        # TODO: Keep a valid current goal when remaining travel time is below the threshold.
+        # TODO: Otherwise compare the marginal value of switching and finishing.
+        # TODO: Treat an invalid current goal as released before evaluating the offer.
+        pass
 
-def main(args=None):
-    """Optional ROS 2 node entry point for task allocation."""
-    # TODO: Subscribe to robot statuses and exploration targets.
-    # TODO: Publish assignments.
-    raise NotImplementedError
+    def switch_reservation(self, robot_id: str, goal: FrontierGoal) -> bool:
+        """Reserve B and release the old goal in one coordinator update."""
+        # TODO: Recheck availability at commit time and preserve the old goal if B is claimed.
+        pass
+
+    def release_reservation(self, robot_id: str, frontier_id: str) -> None:
+        """Release the matching reservation after completion or invalidation."""
+        # TODO: Keep any newer reservation for this robot intact.
+        pass

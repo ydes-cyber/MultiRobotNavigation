@@ -1,9 +1,7 @@
 """Collect and store multi-robot exploration performance metrics."""
 
-import csv
-import time
-from pathlib import Path
-from typing import Dict, List
+from geometry_msgs.msg import PoseStamped
+from nav_msgs.msg import OccupancyGrid
 
 
 class MetricsCollector:
@@ -34,18 +32,20 @@ class MetricsCollector:
         # TODO: Store timestamp and coverage.
         pass
 
-    def calculate_efficiency(
-        self, explored_area: float, total_distance: float
-    ) -> float:
-        """Calculate explored area per meter traveled."""
-        # TODO: Handle zero distance.
+    def record_pose(self, robot_id: str, pose: PoseStamped) -> None:
+        """Store a shared-frame trajectory sample and accumulate distance."""
         pass
 
-    def calculate_redundancy(
-        self, repeated_cells: int, observed_cells: int
-    ) -> float:
-        """Calculate a measure of repeated exploration."""
-        # TODO: Handle zero observations.
+    def compare_reference_map(
+        self, shared_map: OccupancyGrid, reference_map: OccupancyGrid
+    ) -> dict:
+        """Measure reference coverage and free/occupied label accuracy."""
+        # TODO: Align grids and report unknown cells separately from label disagreements.
+        pass
+
+    def record_coverage_target(self, coverage: float) -> None:
+        """Capture elapsed time and summed distance on first crossing the target."""
+        # TODO: Use the same reference mask and target across experiment conditions.
         pass
 
     def get_elapsed_time(self) -> float:

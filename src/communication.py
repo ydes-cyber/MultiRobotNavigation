@@ -1,11 +1,17 @@
 """Handle communication and status sharing between robots."""
 
-import json
-import time
+from enum import Enum
+from typing import List
 
 import rclpy
 from rclpy.node import Node
 from std_msgs.msg import String
+
+
+class GoalStatus(str, Enum):
+    REACHED = 'reached'
+    BLOCKED = 'blocked'
+    CANCELED = 'canceled'
 
 
 class RobotCommunication(Node):
@@ -30,7 +36,7 @@ class RobotCommunication(Node):
 
     def validate_message(self, message: str) -> bool:
         """Validate incoming communication data."""
-        # TODO: Check JSON structure and required fields.
+        # TODO: Check goal correlation ID and reached, blocked or canceled status.
         pass
 
     def record_timestamp(self, robot_id: str) -> None:

@@ -1,10 +1,5 @@
 """Run repeatable cooperative exploration experiments."""
 
-import csv
-import subprocess
-from pathlib import Path
-
-
 class ExperimentRunner:
     def __init__(self, repetitions: int = 5):
         # TODO: Store repetition count.
@@ -12,19 +7,19 @@ class ExperimentRunner:
         # TODO: Define experiment conditions.
         pass
 
-    def run_independent_exploration(self) -> None:
-        """Run baseline with independent robot exploration."""
-        # TODO: Launch baseline configuration.
+    def run_single_robot_baseline(self) -> None:
+        """Run one MBot with closest-frontier assignment."""
+        # TODO: Select robot1 and disable help.
         pass
 
-    def run_fixed_allocation(self) -> None:
-        """Run exploration with fixed target assignments."""
-        # TODO: Launch fixed allocation configuration.
+    def run_two_robot_baseline(self) -> None:
+        """Run two MBots with closest-frontier assignment."""
+        # TODO: Select both robots and disable help.
         pass
 
-    def run_dynamic_allocation(self) -> None:
-        """Run exploration with dynamic task allocation."""
-        # TODO: Launch cooperative configuration.
+    def run_two_robot_help(self) -> None:
+        """Run two MBots with closest-frontier assignment and help enabled."""
+        # TODO: Use the same starting poses, maze and target coverage as the baselines.
         pass
 
     def repeat_experiment(self, experiment_function) -> None:
@@ -41,9 +36,9 @@ class ExperimentRunner:
 def main():
     runner = ExperimentRunner(repetitions=5)
 
-    # TODO: Execute baseline.
-    # TODO: Execute fixed allocation.
-    # TODO: Execute dynamic allocation.
+    # TODO: Execute single-robot closest-frontier condition.
+    # TODO: Execute two-robot closest-frontier condition.
+    # TODO: Execute two-robot help condition.
     # TODO: Save experiment data.
 
 

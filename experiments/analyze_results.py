@@ -1,12 +1,5 @@
 """Analyze and visualize multi-robot exploration experiments."""
 
-import csv
-from pathlib import Path
-
-import numpy as np
-import matplotlib.pyplot as plt
-
-
 class ResultsAnalyzer:
     def __init__(self, data_directory: str = 'results/data'):
         # TODO: Store data directory.
@@ -35,13 +28,21 @@ class ResultsAnalyzer:
         pass
 
     def compare_distance(self, datasets: dict) -> None:
-        """Compare total robot distance traveled."""
+        """Compare summed distance traveled to the fixed coverage threshold."""
         # TODO: Generate distance comparison graph.
         pass
 
-    def compare_efficiency(self, datasets: dict) -> None:
-        """Compare exploration efficiency."""
-        # TODO: Generate efficiency graph.
+    def compare_completion_time(self, datasets: dict) -> None:
+        """Compare elapsed time to the fixed coverage threshold."""
+        # TODO: Report runs that never reached the target separately.
+        pass
+
+    def compare_map_accuracy(self, datasets: dict) -> None:
+        """Compare reference-map label accuracy across conditions."""
+        pass
+
+    def plot_trajectories(self, datasets: dict) -> None:
+        """Plot shared-frame robot paths over the reference maze."""
         pass
 
     def generate_all_graphs(self) -> None:

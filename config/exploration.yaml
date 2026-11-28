@@ -1,0 +1,20 @@
+map_manager:
+  ros__parameters:
+    # Replace [x_m, y_m, yaw_rad] with measured poses in the shared frame.
+    robot1_start_pose: [0.0, 0.0, 0.0]
+    robot2_start_pose: [0.0, 0.0, 0.0]
+    robot1_map_frame: robot1/map
+    robot2_map_frame: robot2/map
+
+exploration_coordinator:
+  ros__parameters:
+    # Keep these poses identical to the map manager's poses.
+    robot1_start_pose: [0.0, 0.0, 0.0]
+    robot2_start_pose: [0.0, 0.0, 0.0]
+    robot1_map_frame: robot1/map
+    robot2_map_frame: robot2/map
+    robot1_base_frame: robot1/base_link
+    robot2_base_frame: robot2/base_link
+    # Example tuning values to replace with experiment settings.
+    minimum_gain_cells: 10
+    keep_goal_below_s: 5.0

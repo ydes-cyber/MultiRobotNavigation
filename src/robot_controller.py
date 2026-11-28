@@ -2,7 +2,8 @@
 
 import rclpy
 from rclpy.node import Node
-from geometry_msgs.msg import Twist, PoseStamped
+from geometry_msgs.msg import Twist
+from nav_msgs.msg import Path
 
 
 class RobotController(Node):
@@ -11,7 +12,7 @@ class RobotController(Node):
 
         # TODO: Declare configurable parameters.
         # TODO: Create velocity publisher.
-        # TODO: Create exploration target subscriber.
+        # TODO: Subscribe to navigation waypoints.
         # TODO: Initialize current robot state.
 
     def publish_velocity(self, linear: float, angular: float) -> None:
@@ -19,10 +20,10 @@ class RobotController(Node):
         # TODO: Construct and publish Twist message.
         pass
 
-    def receive_target(self, msg: PoseStamped) -> None:
-        """Receive an assigned exploration target."""
-        # TODO: Store target coordinates.
-        # TODO: Trigger navigation toward target.
+    def receive_waypoints(self, msg: Path) -> None:
+        """Receive a local path from navigation."""
+        # TODO: Store the waypoint sequence.
+        # TODO: Reset waypoint tracking for the new path.
         pass
 
     def calculate_velocity(self) -> Twist:

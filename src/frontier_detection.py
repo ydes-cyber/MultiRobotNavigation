@@ -16,7 +16,7 @@ class FrontierDetector:
 
     def is_unknown(self, value: int) -> bool:
         """Check whether a grid cell is unexplored."""
-        # TODO: Check occupancy grid unknown value.
+        # TODO: Check for OccupancyGrid unknown value (-1).
         pass
 
     def is_free(self, value: int) -> bool:
@@ -58,14 +58,23 @@ class FrontierDetector:
         self, groups: List[List[Frontier]]
     ) -> List[Frontier]:
         """Calculate representative coordinates for each frontier."""
-        # TODO: Calculate center of each group.
+        # TODO: Select a representative free cell from each group.
         pass
 
     def grid_to_world(
         self, grid: OccupancyGrid, x: int, y: int
     ) -> Tuple[float, float]:
         """Convert grid coordinates into world coordinates."""
-        # TODO: Apply map resolution and origin.
+        # TODO: Apply resolution and the full map origin pose to the cell center.
+        pass
+
+
+    def visible_unknown_cells(
+        self, grid: OccupancyGrid, viewpoint: Frontier, sensor_range_m: float
+    ) -> set[Frontier]:
+        """Estimate the unknown cells visible from a candidate frontier."""
+        # TODO: Ray-cast within LiDAR range and stop at occupied cells.
+        # TODO: Deduplicate visible cells for marginal coverage comparisons.
         pass
 
 

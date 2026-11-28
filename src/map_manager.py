@@ -2,6 +2,7 @@
 
 import rclpy
 from rclpy.node import Node
+from geometry_msgs.msg import TransformStamped
 from nav_msgs.msg import OccupancyGrid
 
 
@@ -11,7 +12,7 @@ class MapManager(Node):
 
         # TODO: Subscribe to robot 1 map.
         # TODO: Subscribe to robot 2 map.
-        # TODO: Create shared map publisher.
+        # TODO: Publish /shared_map and configure TF and the active robot list.
         # TODO: Initialize map storage.
 
     def receive_robot1_map(self, msg: OccupancyGrid) -> None:
@@ -29,11 +30,18 @@ class MapManager(Node):
         # TODO: Validate dimensions and resolution.
         pass
 
+    def project_local_map(
+        self, msg: OccupancyGrid, local_to_shared: TransformStamped
+    ) -> OccupancyGrid:
+        """Project a local map onto the shared grid using the TF alignment."""
+        # TODO: Initialize alignment from measured start poses and account for grid origins.
+        pass
+
     def merge_maps(self) -> OccupancyGrid:
         """Merge map observations into a shared occupancy grid."""
         # TODO: Align map coordinate frames.
-        # TODO: Combine occupancy information.
-        # TODO: Resolve conflicting observations.
+        # TODO: Keep known observations when the other map cell is unknown.
+        # TODO: Let occupied observations win free/occupied conflicts.
         pass
 
     def publish_shared_map(self) -> None:

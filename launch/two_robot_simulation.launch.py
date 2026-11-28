@@ -1,10 +1,13 @@
-"""Launch the two-robot cooperative exploration system."""
+"""Launch local node scaffolds for two robots and a coordinator."""
 
 from launch import LaunchDescription
+from launch.substitutions import PathJoinSubstitution
 from launch_ros.actions import Node
+from launch_ros.substitutions import FindPackageShare
 
 
 def generate_launch_description():
+    config_dir = PathJoinSubstitution([FindPackageShare('cooperative_exploration'), 'config'])
 
     robot1 = Node(
         package='cooperative_exploration',
@@ -12,7 +15,7 @@ def generate_launch_description():
         namespace='robot1',
         name='robot_controller',
         output='screen',
-        parameters=['config/robot1.yaml']
+        parameters=[PathJoinSubstitution([config_dir, 'robot1.yaml'])]
     )
 
     robot2 = Node(
@@ -21,32 +24,22 @@ def generate_launch_description():
         namespace='robot2',
         name='robot_controller',
         output='screen',
-        parameters=['config/robot2.yaml']
+        parameters=[PathJoinSubstitution([config_dir, 'robot2.yaml'])]
     )
 
-    sensor1 = Node(
-        package='cooperative_exploration',
-        executable='sensor_processing',
-        namespace='robot1',
-        output='screen'
-    )
-
-    sensor2 = Node(
-        package='cooperative_exploration',
-        executable='sensor_processing',
-        namespace='robot2',
-        output='screen'
-    )
+    navigation_nodes = [
+        Node(
+            package='cooperative_exploration',
+            executable='navigation',
+            namespace=robot_id,
+            output='screen',
+        )
+        for robot_id in ('robot1', 'robot2')
+    ]
 
     map_manager = Node(
         package='cooperative_exploration',
         executable='map_manager',
-        output='screen'
-    )
-
-    communication = Node(
-        package='cooperative_exploration',
-        executable='robot_communication',
         output='screen'
     )
 
@@ -59,9 +52,7 @@ def generate_launch_description():
     return LaunchDescription([
         robot1,
         robot2,
-        sensor1,
-        sensor2,
+        *navigation_nodes,
         map_manager,
-        communication,
         coordinator
     ])
