@@ -3,7 +3,7 @@
 from geometry_msgs.msg import PoseStamped
 from nav_msgs.msg import OccupancyGrid
 
-from task_allocator import FrontierGoal, RouteEstimate
+from .task_allocator import FrontierGoal, RouteEstimate
 
 
 def estimate_route(

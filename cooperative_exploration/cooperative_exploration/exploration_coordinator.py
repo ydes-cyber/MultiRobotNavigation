@@ -5,8 +5,8 @@ from geometry_msgs.msg import PoseStamped
 from nav_msgs.msg import OccupancyGrid
 from rclpy.node import Node
 
-from communication import GoalStatus
-from task_allocator import FrontierGoal, RouteEstimate, TaskAllocator
+from .communication import GoalStatus
+from .task_allocator import FrontierGoal, RouteEstimate, TaskAllocator
 from tf2_ros import Buffer, TransformListener
 
 class ExplorationCoordinator(Node):

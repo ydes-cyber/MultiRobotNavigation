@@ -1,0 +1,7 @@
+# Goal in the receiving robot's local map frame.
+geometry_msgs/PoseStamped goal
+---
+bool reachable
+# Length and time are meaningful when reachable is true.
+float64 length_m
+float64 travel_time_s

@@ -5,7 +5,7 @@ from geometry_msgs.msg import PoseStamped
 from nav_msgs.msg import OccupancyGrid, Path
 from rclpy.node import Node
 
-from communication import GoalStatus
+from .communication import GoalStatus
 
 
 class RobotNavigation(Node):
