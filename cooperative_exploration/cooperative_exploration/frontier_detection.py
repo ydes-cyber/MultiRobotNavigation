@@ -10,34 +10,51 @@ Frontier = Tuple[int, int]
 
 class FrontierDetector:
     def __init__(self):
-        # TODO: Define occupancy thresholds.
-        # TODO: Initialize frontier storage.
-        pass
-
+        self.unknown_value = -1 
+        self.free_threshold = 0
+   
     def is_unknown(self, value: int) -> bool:
         """Check whether a grid cell is unexplored."""
-        # TODO: Check for OccupancyGrid unknown value (-1).
-        pass
+        if (value == self.unknown_value):
+            return True 
+        return False
 
     def is_free(self, value: int) -> bool:
         """Check whether a grid cell is traversable."""
-        # TODO: Check occupancy threshold.
-        pass
+        if (value <= self.free_threshold and value > -1):
+            return True
+        return False
 
     def get_neighbors(
         self, x: int, y: int, width: int, height: int
     ) -> List[Frontier]:
         """Return neighboring grid coordinates."""
-        # TODO: Generate valid neighboring coordinates.
-        pass
+        potential_neighbors = []
+        potential_neighbors.append((x + 1, y))
+        potential_neighbors.append((x, y + 1))
+        potential_neighbors.append((x - 1, y))
+        potential_neighbors.append((x, y - 1))
+        neighbors = []
+        for nx, ny in potential_neighbors:
+            if 0 <= nx < width and 0 <= ny < height:
+                neighbors.append((nx, ny))
+        return neighbors
 
     def is_frontier(
         self, grid: OccupancyGrid, x: int, y: int
     ) -> bool:
         """Check whether a free cell borders an unknown cell."""
-        # TODO: Check current cell.
-        # TODO: Inspect neighboring cells.
-        pass
+        width = grid.info.width
+        height = grid.info.height
+        cur_cell = grid.data[y * width + x]
+        if not self.is_free(cur_cell):
+            return False
+
+        for nx, ny in self.get_neighbors(x, y, width, height):
+            neighbor_value = grid.data[ny * width + nx]
+            if self.is_unknown(neighbor_value):
+                return True
+        return False
 
     def detect_frontiers(
         self, grid: OccupancyGrid
