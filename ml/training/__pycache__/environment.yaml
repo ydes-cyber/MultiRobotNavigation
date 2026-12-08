@@ -1,0 +1,44 @@
+# Environment configuration for cooperative exploration
+
+version: 1
+
+# Number of possibilities generated for training and evaluation
+num_possibilities: 100
+
+# Training configuration
+rounds: 1000
+alpha: 0.1
+gamma: 0.95
+exploration_rate: 1.0
+
+# Environment settings
+max_steps: 100
+coverage_target: 0.95
+travel_cost_threshold: 10
+
+# Initial robot positions on the grid opposite ends [10,10] btw 
+robot_poses:
+  robot1: [0, 0]
+  robot2: [9, 9]
+
+# Initial exploration targets random no meaning 
+exploration_targets:
+  - [7, 0]
+  - [2, 4]
+  - [5, 5]
+  - [6, 9]
+  - [5, 4]
+  - [1, 4]
+
+# Occupancy grid,  0 = free space and 1 = obstacle not yet written into ml 
+map:
+  - [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  - [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  - [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  - [0, 1, 0, 1, 0, 1, 0, 1, 0, 0]
+  - [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  - [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  - [0, 0, 0, 0, 0, 0, 1, 0, 0, 0]
+  - [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  - [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  - [0, 1, 0, 0, 0, 0, 0, 0, 0, 0]
