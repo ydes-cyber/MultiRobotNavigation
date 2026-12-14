@@ -4,59 +4,100 @@ This directory is a standalone ML component for investigating learned
 exploration policies before they are connected to the ROS 2 cooperative
 exploration system. It is intentionally outside the `cooperative_exploration`
 and `cooperative_exploration_interfaces` ROS 2 packages: training and offline
-evaluation must not alter the current robot bringup or baseline behavior.
+evaluation do not alter the current robot bringup or baseline behavior.
 
 ## Layout
 
 | Path | Responsibility |
 | --- | --- |
-| `environment/exploration_environment.py` | Defines the offline training environment and its observation, action, reward, reset, and termination contracts. |
-| `training/train_agent.py` | Owns reproducible training configuration, checkpoints, and training summaries. |
-| `evaluation/evaluate_agent.py` | Evaluates frozen models using the same scenarios and measurements as the exploration baselines. |
+| `environment/exploration_environment.py` | Defines the offline two-robot environment, valid assignment actions, reachability, rewards, reset, and termination. |
+| `training/environment.yaml` | Versioned map, target, training, reward, and reproducibility settings. |
+| `training/train_agent.py` | Creates scenario splits, trains tabular Q-learning, applies epsilon decay, and saves/loads checkpoints. |
+| `evaluation/evaluate_agent.py` | Evaluates the frozen policy and closest-frontier baseline on the same held-out scenarios. |
+| `models/checkpoints/q_learning_policy.pkl` | Checkpoint produced by the recorded experiment. |
+| `experiments/results/` | Recorded CSV/JSON data and graphs from the held-out experiment. |
 
-## Eventual ROS 2 integration boundary
+## Offline environment
 
-The learned policy should propose exploration decisions; the existing
-coordinator remains the authority that validates, reserves, transforms, and
-publishes goals. This keeps robot-specific navigation and safety behavior in
-the existing ROS 2 system.
+The environment is a small occupancy grid with two named robots and a set of
+frontier targets. A decision assigns one reachable unreserved frontier to one
+robot. The robot position moves to that target, its Euclidean travel distance
+is accumulated, and the target is removed. This models high-level allocation
+only. ROS 2 remains responsible for A*, navigation, movement, obstacle
+avoidance, map fusion, status feedback, and returning robots home.
 
-The eventual adapter must consume the fused `nav_msgs/OccupancyGrid` from
-`/shared_map`, shared-frame robot poses, active-goal state, and frontier
-candidates. It should return a ranked frontier or an explicit abstention to
-the coordinator, not publish `goal_pose`, `waypoints`, or `cmd_vel` directly.
-The coordinator can then preserve its reservations, reachability checks,
-frame transformation into `/<robot>/map`, and per-goal correlation IDs.
+The state is a hashable tuple:
 
-Use the existing interface package rather than creating competing message
-types. In particular, integration must account for:
+```python
+(
+    ((robot_id, (x, y)), ...),
+    ((frontier_x, frontier_y), ...),
+)
+```
 
-- `cooperative_exploration_interfaces/msg/GoalStatus.msg` for reached,
-  blocked, and canceled feedback tied to a robot ID and goal ID. The current
-  runtime scaffold still uses JSON on `goal_status`, so the adapter must match
-  the finalized coordinator contract rather than assuming the generated
-  message is already live.
-- `cooperative_exploration_interfaces/srv/EstimateRoute.srv` to request the
-  coordinator/navigation route estimate for a local-frame goal, once that
-  service is implemented. A learned score must not treat an unreachable
-  frontier as actionable.
-- Existing `goal_pose` and `goal_status` topics. Only the coordinator should
-  issue a selected goal to local navigation and consume the resulting status.
+An action is either `(robot_id, (frontier_x, frontier_y))` or `-1` when no
+reachable assignment exists. A selected frontier is immediately removed, so a
+frontier cannot be assigned twice. Reachability uses four-connected free-cell
+search, which prevents assignments through obstacles.
 
-## Evaluation scope
+## Q-learning and rewards
 
-Compare a frozen learned policy with the established closest-frontier
-conditions: single robot, two robots without help, and two robots with help.
-Use identical maze(s), measured starting poses, active robots, reference map,
-coverage target, seeds where applicable, and termination rules. Report the
-first-target-crossing elapsed time and total robot distance, coverage over
-time, completed/blocked/canceled goals, failed runs, and reference-map free
-and occupied label accuracy while tracking unknown cells separately.
+The policy is a plain Python dictionary Q-table. The training update is:
 
-## Future work
+```text
+Q(s,a) = Q(s,a) + alpha * (reward + gamma * max Q(s',a') - Q(s,a))
+```
 
-The TODOs in the Python modules are intentionally unimplemented. They record
-the contracts, safety checks, training provenance, and experiments needed
-before this component may be integrated. Implementing any item requires a
-separate decision about the ML framework, observation/action representation,
-and ROS 2 deployment model.
+The policy uses epsilon-greedy selection. Epsilon begins at `1.0`, decays by
+`0.992` after every training episode, and stops at `0.05`. Evaluation freezes
+epsilon and alpha at zero, and checks that the Q-table was not changed.
+
+Each useful frontier gives coverage reward, travel is penalized by distance,
+and finishing the coverage target adds a completion reward. The configuration
+uses `coverage_target: 0.95`, so scenarios with four targets require all four.
+A maximum decision limit and an unreachable-target check prevent endless runs.
+
+## Reproducible scenarios
+
+`create_possibilities()` uses the supplied seed to sample robot starts and
+target subsets from the YAML grid. The 60 scenario IDs are split once into 42
+training, 9 validation, and 9 held-out evaluation scenarios. The held-out
+scenario IDs are never passed to training. Use seed `320` to reproduce the
+checkpoint and outputs included here.
+
+## Run it
+
+From the repository root:
+
+```sh
+python3 -B -m ml.training.train_agent --seed 320
+python3 -B -m ml.evaluation.evaluate_agent --seed 320
+python3 -B -m unittest discover -s test -v
+```
+
+Training saves `ml/models/checkpoints/q_learning_policy.pkl`. Evaluation saves
+`held_out_results.csv`, `summary.json`, `training_reward.png`,
+`coverage_over_time.png`, and `policy_comparison.png` under
+`ml/experiments/results/`.
+
+## Recorded experiment
+
+The committed output was generated by running the commands above with the
+included YAML and seed. On the 9 held-out scenarios both methods reached full
+coverage and completed in four allocation decisions. The closest-frontier
+baseline had mean total travel distance `11.4842` grid units. Q-learning had
+mean total travel distance `15.2908` grid units. This result is useful: the
+learned tabular policy is working and evaluated fairly, but it does not beat
+the geometric baseline on this small held-out grid.
+
+The graphs and CSV contain the exact run-level data. Completion time is the
+number of high-level allocation decisions, not ROS wall-clock time.
+
+## Limitations
+
+This is a deliberately small tabular experiment. The state grows quickly with
+map size and number of frontiers, so it is not a replacement for the existing
+ROS planner or a production policy. The travel cost is Euclidean allocation
+cost while ROS uses planned routes. A future ROS adapter should only rank
+frontiers; the coordinator must continue to validate reachability, reserve
+goals, transform frames, publish goals, and handle stale goal status.

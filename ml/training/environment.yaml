@@ -3,25 +3,32 @@
 version: 1
 
 # Number of possibilities generated for training and evaluation
-num_possibilities: 100
+num_possibilities: 60
+targets_per_scenario: 4
 
 # Training configuration
-rounds: 1000
-alpha: 0.1
+rounds: 800
+alpha: 0.20
 gamma: 0.95
 exploration_rate: 1.0
+minimum_exploration_rate: 0.05
+exploration_decay: 0.992
 
 # Environment settings
-max_steps: 100
+max_steps: 12
 coverage_target: 0.95
 travel_cost_threshold: 10
+exploration_reward: 20.0
+travel_cost_weight: 0.25
+completion_reward: 5.0
+abstain_penalty: 1.0
 
-# Initial robot positions on the grid opposite ends [10,10] btw 
+# Initial robot positions on the grid opposite ends [10,10] btw
 robot_poses:
   robot1: [0, 0]
   robot2: [9, 9]
 
-# Initial exploration targets random no meaning 
+# Initial exploration targets for randomized scenarios
 exploration_targets:
   - [7, 0]
   - [2, 4]
@@ -30,7 +37,7 @@ exploration_targets:
   - [5, 4]
   - [1, 4]
 
-# Occupancy grid,  0 = free space and 1 = obstacle not yet written into ml 
+# Occupancy grid, 0 = free space and 1 = obstacle
 map:
   - [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
   - [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
